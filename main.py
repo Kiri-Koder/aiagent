@@ -5,6 +5,7 @@ import argparse
 
 def main():
     print("Hello from aiagent!")
+    #loading environment and establishing API key for openAI
     load_dotenv()
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if api_key == None:
@@ -13,15 +14,23 @@ def main():
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=api_key,
-    )
-
+        )
+    #initializing parser for user input
+    parser = argparse.ArgumentParser(description="Chatbot")
+    parser.add_argument("user_prompt", type=str, help="User prompt")
+    args = parser.parse_args()
+    
     messages=[
-        {
+    {
         "role": "user",
-        "content": "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.",
-        }
-    ]
-    response = client.chat.completions.create(model="openrouter/free", messages=messages)
+        "content": args.user_prompt,
+    }, 
+]
+
+    #processing stored message to AI agent
+    response = client.chat.completions.create(
+        model="openrouter/free", messages=messages, 
+        )
     if response.usage == None:
         raise RuntimeError("no tokens used")
     else:
