@@ -10,7 +10,7 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         elif os.path.isdir(target_dir) != True:
             return f'Error: "{directory}" is not a directory'
         elif valid_target_dir == True:
-            #return f'Success: "{directory}" is within the working directory'
+            print(f'Success: "{directory}" is within the working directory')
             items = os.listdir(target_dir)
             final_string = "Result for current directory:"
             for item in items:
