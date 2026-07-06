@@ -1,6 +1,24 @@
 import os
 from config import *
 
+schema_get_file_content = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "lists the contents of a file within the working directory, returning a string of its contents up to the first 10000 characters",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "the path in which the file exists.",
+                },
+            },
+            "required": ["file_path"],
+        },
+    },
+}
+
 def get_file_content(working_directory: str, file_path: str) -> str:
     try:
         #determining absolute path for working directory and comparing it to file_path to ensure we are only working with files in the working directory.

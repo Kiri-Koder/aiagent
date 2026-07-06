@@ -1,5 +1,27 @@
 import os
 
+schema_write_file = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Reads contents of a file within the working directory, returning a string of its contents up to the first 10000 characters",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The path in which the file exists.",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "the information that will be written into the file.",
+                },
+            },
+            "required": ["file_path", "content"],
+        },
+    },
+}
+
 def write_file(working_directory: str, file_path: str, content: str) -> str:
     try:
         #determining absolute path for working directory and comparing it to file_path to ensure we are only working with files in the working directory.
