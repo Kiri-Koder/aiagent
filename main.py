@@ -46,7 +46,12 @@ def main():
         if message.tool_calls != None:
             for tool_call in message.tool_calls:
                 function_args = json.loads(tool_call.function.arguments or "{}")
-                print(f"Calling function: {tool_call.function.name}({function_args})")
+                result_message = call_function(tool_call, args.verbose)
+                if not result_message['content']:
+                    raise Exception(f"Error: function call for {tool_call.function.name} did not return content")
+                if args.verbose == True:
+                    print(f"-> {result_message['content']}")
+
     print(response.choices[0].message.content)
 
 if __name__ == "__main__":
