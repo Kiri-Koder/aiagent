@@ -30,29 +30,37 @@ def main():
     ]
 
     #processing stored message to AI agent
-    response = client.chat.completions.create(
-        model="openrouter/free", 
-        messages=messages, 
-        tools=available_functions,
-    )
-    if response.usage == None:
-        raise RuntimeError("no tokens used")
-    else:
-        if args.verbose == True:
-            print(f"User prompt: {args.user_prompt}")
-            print(f"Prompt tokens: {response.usage.prompt_tokens}")
-            print(f"Response tokens: {response.usage.completion_tokens}")
-        message = response.choices[0].message
-        if message.tool_calls != None:
-            for tool_call in message.tool_calls:
-                function_args = json.loads(tool_call.function.arguments or "{}")
-                result_message = call_function(tool_call, args.verbose)
+    for _ in range(20):    
+        response = client.chat.completions.create(
+            model="openrouter/free", 
+            messages=messages, 
+            tools=available_functions,
+        )
+        if response.usage == None:
+            raise RuntimeError("no tokens used")
+        else:
+            message = response.choices[0].message
+            messages.append(message)
+            if args.verbose == True:
+                print(f"User prompt: {args.user_prompt}")
+                print(f"Prompt tokens: {response.usage.prompt_tokens}")
+                print(f"Response tokens: {response.usage.completion_tokens}")
+                
+            if message.tool_calls != None:
+                for tool_call in message.tool_calls:
+                    function_args = json.loads(tool_call.function.arguments or "{}")
+                    result_message = call_function(tool_call, args.verbose)
+                    messages.append(result_message)
+            else:
                 if not result_message['content']:
                     raise Exception(f"Error: function call for {tool_call.function.name} did not return content")
                 if args.verbose == True:
                     print(f"-> {result_message['content']}")
 
-    print(response.choices[0].message.content)
-
+                print(response.choices[0].message.content)
+                break
+            if not result_message['content'] and _ == 20:
+                sys.exit(1)
+                
 if __name__ == "__main__":
     main()
